@@ -1,0 +1,16 @@
+fastapi==0.115.4
+uvicorn[standard]>=0.35.2
+asyncpg>=0.30.0
+sqlalchemy==2.0.31
+pydantic-settings>=2.5.2
+python-dotenv>=1.1.0
+
+# LangChain stack pinned for compatibility
+langchain-core==0.3.37
+langchain==0.3.7
+langchain-openai==0.2.3
+langgraph==0.3.1
+
+# MCP integration
+langchain-mcp==0.2.1
+mcp>=1.26.0
