@@ -10,6 +10,7 @@ from . import mcp_server
 from .agent import run_agent
 from .config import settings
 from .db import get_session, init_db
+from .rag import init_rag
 from .services import fetch_last_logins, fetch_user_balance
 
 app = FastAPI(title="LangGraph MCP Demo", version="0.1.0", debug=settings.api_debug)
@@ -27,9 +28,15 @@ class AgentQuery(BaseModel):
     question: str
 
 
+class RAGQuery(BaseModel):
+    query: str
+    limit: int = 4
+
+
 @app.on_event("startup")
 async def startup_event():
     await init_db(seed=True)
+    await init_rag(seed=True)
     # fire-and-forget MCP server inside same container for demo convenience
     asyncio.create_task(
         mcp_server.mcp.run_sse_async()
@@ -61,6 +68,14 @@ async def logins(username: str, limit: int = 5, session: AsyncSession = Depends(
 async def agent(query: AgentQuery) -> Dict[str, str]:
     reply = await run_agent(query.question)
     return {"answer": reply}
+
+
+@app.post("/rag/search")
+async def rag_search(query: RAGQuery) -> Dict[str, Any]:
+    from .rag import rag_search as run_rag_search
+
+    results = await run_rag_search(query=query.query, limit=query.limit)
+    return {"query": query.query, "count": len(results), "results": results}
 
 
 def run():

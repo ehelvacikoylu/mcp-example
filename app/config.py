@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     # OpenAI (or compatible) LLM
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
+    openai_embedding_model: str = "text-embedding-3-small"
+
+    # RAG
+    rag_top_k: int = 4
+    rag_seed_on_startup: bool = True
 
     # FastAPI
     api_host: str = "0.0.0.0"

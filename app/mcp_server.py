@@ -12,6 +12,7 @@ from mcp.server.fastmcp import FastMCP
 
 from .config import settings
 from .db import init_db
+from .rag import init_rag, rag_search
 from .services import fetch_last_logins, fetch_user_balance
 
 mcp = FastMCP(
@@ -38,9 +39,20 @@ async def get_last_logins(username: str, limit: int = 5) -> Dict[str, Any]:
     return {"found": True, "username": username, "logins": events}
 
 
+@mcp.tool()
+async def rag_search_policy(query: str, limit: int = 4) -> Dict[str, Any]:
+    """
+    Search internal policy and troubleshooting documents for relevant context.
+    Use this tool when the answer needs policy or system knowledge not in user account data.
+    """
+    items = await rag_search(query=query, limit=limit)
+    return {"found": bool(items), "query": query, "results": items}
+
+
 async def main() -> None:
     # Ensure schema + seed data on startup
     await init_db(seed=True)
+    await init_rag(seed=True)
     await mcp.run_sse_async()
 
 

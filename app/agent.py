@@ -22,11 +22,17 @@ from langchain_openai import ChatOpenAI
 from langchain_mcp import MCPToolkit
 from langgraph.graph import END, StateGraph
 from langgraph.prebuilt import ToolNode
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from mcp import ClientSession
 from mcp.client.sse import sse_client
 
 from .config import settings
+
+SYSTEM_PROMPT = (
+    "You are a support assistant. Use available tools for factual lookups. "
+    "When a question asks about policy, troubleshooting steps, or internal knowledge documents, "
+    "call the rag_search_policy tool before finalizing your answer."
+)
 
 
 class AgentState(TypedDict):
@@ -101,7 +107,12 @@ async def run_agent(question: str) -> str:
             graph = build_graph(tools).compile()
 
             # Execute the graph
-            state: AgentState = {"messages": [HumanMessage(content=question)]}
+            state: AgentState = {
+                "messages": [
+                    SystemMessage(content=SYSTEM_PROMPT),
+                    HumanMessage(content=question),
+                ]
+            }
             final_state = await graph.ainvoke(state)
             
             # Surface last AI message as the result
